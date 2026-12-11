@@ -50,6 +50,33 @@ and can be re-run with your own API key.
   `get_updates` from any MCP client.
 - **No business data is stored.** Heedwise keeps only subscriptions and seen-event ids.
 
+## How Heedwise compares
+
+Several good tools already get events to agents. Heedwise is not another event pipe: it is the
+filter between events and the agent. It decides which changes reach the context, merges bursts,
+stays within a token budget, and holds back untrusted text. It runs locally, with no relay and
+no account.
+
+| | Gets events to the agent | Decides what reaches the context | Setup |
+|---|---|---|---|
+| **Heedwise** | Push into a running Claude Code session (channels), or `get_updates` in any MCP client | Per-entity subscriptions, priority, coalescing, token budget, free text withheld by default | Local, no account. Push needs Claude Code's development-channels flag |
+| [Claude Code Monitor tool](https://code.claude.com/docs/en/tools-reference#monitor-tool) | Built in: each output line of a script, or each WebSocket message, becomes an event | Whatever the script Claude writes filters; no built-in priority or budget. A watch Claude starts ends after at most 30 minutes, and Claude can restart it | Built in |
+| [Superblink Events](https://github.com/coder/superblink-events) | GitHub webhooks over MCP: wait, poll, or MCP Events subscribe | Filters by event type, PR, commit and fields | Postgres, and a server GitHub's webhooks can reach |
+| [Hookdeck MCP Events bridge](https://github.com/hookdeck/mcp-events-bridge) | Webhooks from many services as MCP Events. In Claude Code, its plugin polls the bridge and wakes the session on each event | Filters by subscription arguments; Hookdeck retries and drops duplicates | A Hookdeck account |
+| Claude Code channel plugins: [ci-channel](https://github.com/cluesmith/ci-channel), [github-monitor](https://github.com/pleaseai/github-monitor), [github-claude-channel](https://github.com/fryanpan/github-claude-channel) | Push CI and PR events into Claude Code (ci-channel also covers GitLab and Gitea) | ci-channel filters and dedupes; github-monitor filters, summarizes and rolls up CI results | A relay (smee.io or Cloudflare) or per-repo polling, plus the development-channels flag |
+
+Where others are ahead today:
+
+- **Sources.** Heedwise covers GitHub pull requests and signed webhooks. Hookdeck's bridge covers
+  many more services, and ci-channel also covers GitLab and Gitea.
+- **GitHub delivery.** Heedwise reads GitHub by polling the API every 30 seconds (with ETags).
+  "Push" means into the agent, not from GitHub. Webhook-based tools learn about changes sooner.
+- **Setup.** Push into Claude Code needs the development-channels flag. Built-in Monitor and
+  Hookdeck's plugin don't.
+- **Standards.** Heedwise does not implement the [MCP Events extension (SEP-3415)](https://modelcontextprotocol.io/seps/3415-events-extension) yet. It is on the roadmap.
+
+<sub>Comparison as of December 2026. Corrections welcome in an issue.</sub>
+
 ## Quickstart (Claude Code + GitHub, about 5 minutes)
 
 Requirements: Node.js 22.13 or later, and Claude Code (or any MCP client; see below).
