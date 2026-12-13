@@ -116,6 +116,10 @@ preview. Custom channels are not yet on Anthropic's allowlist, so Claude Code re
 development flag and shows a warning. Without the flag, Heedwise still works: the agent reads
 updates with `get_updates`.
 
+If you start Claude Code without the flag, add `"HEEDWISE_PUSH": "off"` to the `env` block above.
+Otherwise Heedwise sends updates as channel messages, Claude Code ignores them, and they never
+reach `get_updates`.
+
 **4. Ask your agent:**
 
 > Watch PR #171 in your-org/your-repo and tell me when CI finishes.
